@@ -54,6 +54,11 @@ const Resident = sequelize.define('Resident', {
     delete_reason: { type: DataTypes.TEXT },
     created_by: { type: DataTypes.INTEGER },
     updated_by: { type: DataTypes.INTEGER },
+    // Offline-first sync tracking
+    sync_id:            { type: DataTypes.STRING(36), unique: true },  // UUID from client device
+    sync_status:        { type: DataTypes.ENUM('local','synced','conflict'), defaultValue: 'synced' },
+    client_created_at:  { type: DataTypes.DATE },  // Timestamp from client device clock
+    last_synced_at:     { type: DataTypes.DATE },
 }, { tableName: 'residents', timestamps: true, createdAt: 'created_at', updatedAt: 'updated_at' });
 
 module.exports = Resident;

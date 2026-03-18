@@ -1,23 +1,30 @@
-const mysql = require('mysql2/promise');
-require('dotenv').config();
+const { sequelize, User } = require('../models');
 
-async function updateEmail() {
+const updateEmail = async () => {
   try {
-    const connection = await mysql.createConnection({
-      host: process.env.DB_HOST || 'localhost',
-      user: process.env.DB_USER || 'root',
-      password: process.env.DB_PASS || '',
-      database: 'crps_db',
-      port: process.env.DB_PORT || 3306
-    });
+    await sequelize.authenticate();
+    console.log('Connected to MySQL...');
+
+    const user = await User.findOne({ where: { username: 'lgu_mamburao' } });
+    if (user) {
+      await user.update({ email: 'arvinadelarosa@gmail.com' });
+      console.log('✅ Successfully updated lgu_mamburao email to arvinadelarosa@gmail.com!');
+      
+      const admin = await User.findOne({ where: { username: 'superadmin' } });
+      if (admin) {
+           await admin.update({ email: 'arvinadelarosa@gmail.com' });
+           console.log('✅ Also updated superadmin email to arvinadelarosa@gmail.com!');
+      }
+
+    } else {
+      console.log('❌ User lgu_mamburao not found in database.');
+    }
     
-    await connection.query('UPDATE users SET email = ? WHERE username = ?', ['arvinadelarosa@gmail.com', 'superadmin']);
-    console.log('✅ Admin email updated to arvinadelarosa@gmail.com');
     process.exit(0);
-  } catch (error) {
-    console.error('❌ Failed to update email:', error.message);
+  } catch (err) {
+    console.error('❌ Update failed:', err);
     process.exit(1);
   }
-}
+};
 
 updateEmail();

@@ -59,6 +59,50 @@ const login = async (req, res) => {
   }
 };
 
+const register = async (req, res) => {
+  try {
+    const { username, password, email, full_name, barangay_id, contact_number, position } = req.body;
+    
+    // Validate required fields
+    if (!username || !password || !email || !full_name || !barangay_id) {
+      return res.status(400).json({ success: false, message: 'Missing required fields' });
+    }
+
+    // Check if username/email already exists
+    const existingUser = await User.findOne({ where: { username } });
+    if (existingUser) {
+      return res.status(400).json({ success: false, message: 'Username is already taken' });
+    }
+
+    const hash = await bcrypt.hash(password, 12);
+    
+    // Create new account as role: encoder, ALWAYS inactive by default (Pending DILG Approval)
+    const newUser = await User.create({
+      username,
+      password_hash: hash,
+      email,
+      full_name,
+      barangay_id,
+      contact_number,
+      position: position || 'Barangay Secretary / Encoder',
+      role: 'encoder', // Default basic role
+      is_active: 0     // IMPORTANT: locked until DILG approves
+    });
+
+    const result = newUser.toJSON();
+    delete result.password_hash;
+
+    return res.status(201).json({ 
+      success: true, 
+      message: 'Account registered successfully. Please wait for DILG System Administrator approval before logging in.', 
+      data: result 
+    });
+  } catch (err) {
+    console.error('Registration Error:', err);
+    return res.status(500).json({ success: false, message: 'Server error during registration' });
+  }
+};
+
 const verifyOtp = async (req, res) => {
   try {
     const { user_id, otp_code } = req.body;
@@ -137,4 +181,13 @@ const getMe = async (req, res) => {
   }
 };
 
-module.exports = { login, verifyOtp, directLogin, getMe };
+const getBarangays = async (req, res) => {
+  try {
+    const barangays = await Barangay.findAll({ order: [['barangay_name', 'ASC']] });
+    return res.json({ success: true, data: barangays });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+module.exports = { login, verifyOtp, directLogin, getMe, register, getBarangays };

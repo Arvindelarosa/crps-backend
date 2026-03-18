@@ -7,7 +7,7 @@ const User = sequelize.define('User', {
     username: { type: DataTypes.STRING(50), unique: true, allowNull: false },
     password_hash: { type: DataTypes.STRING(255), allowNull: false },
     full_name: { type: DataTypes.STRING(150), allowNull: false },
-    role: { type: DataTypes.ENUM('super_admin', 'barangay_admin', 'encoder', 'viewer'), allowNull: false },
+    role: { type: DataTypes.ENUM('super_admin', 'lgu_viewer', 'barangay_admin', 'encoder'), allowNull: false },
     email: { type: DataTypes.STRING(100) },
     contact_number: { type: DataTypes.STRING(20) },
     position: { type: DataTypes.STRING(100) },

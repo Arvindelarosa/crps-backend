@@ -34,6 +34,7 @@ app.use('/api/v1/reports', require('./routes/reports'));
 app.use('/api/v1/qr', require('./routes/qr'));
 app.use('/api/v1/users', require('./routes/users'));
 app.use('/api/v1/sync', require('./routes/sync'));
+app.use('/api/v1/gis',  require('./routes/gis'));
 
 // Health check
 app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'CRPS API', time: new Date() }));

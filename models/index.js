@@ -7,8 +7,11 @@ const Household = require('./Household');
 const DocumentRequest = require('./DocumentRequest');
 const { KpCase, KpHearing } = require('./KpCase');
 const { BarangayId, QrScanLog, ActivityLog, SyncQueue, DeletedRecordsArchive } = require('./Misc');
+const SyncLog = require('./SyncLog');
+const GisPoint = require('./GisPoint');
+const BarangayAnalytics = require('./BarangayAnalytics');
 
-// Associations
+// ── Existing Associations ────────────────────────────────────────────────────
 Barangay.hasMany(User, { foreignKey: 'barangay_id' });
 User.belongsTo(Barangay, { foreignKey: 'barangay_id' });
 
@@ -40,9 +43,22 @@ KpHearing.belongsTo(KpCase, { foreignKey: 'case_id' });
 Resident.hasMany(QrScanLog, { foreignKey: 'resident_id' });
 QrScanLog.belongsTo(Resident, { foreignKey: 'resident_id' });
 
+// ── New Model Associations ───────────────────────────────────────────────────
+Barangay.hasMany(SyncLog, { foreignKey: 'barangay_id' });
+SyncLog.belongsTo(Barangay, { foreignKey: 'barangay_id' });
+User.hasMany(SyncLog, { foreignKey: 'user_id' });
+SyncLog.belongsTo(User, { foreignKey: 'user_id' });
+
+Barangay.hasMany(GisPoint, { foreignKey: 'barangay_id' });
+GisPoint.belongsTo(Barangay, { foreignKey: 'barangay_id' });
+
+Barangay.hasMany(BarangayAnalytics, { foreignKey: 'barangay_id' });
+BarangayAnalytics.belongsTo(Barangay, { foreignKey: 'barangay_id' });
+
 module.exports = {
   sequelize,
   Barangay, User, OtpToken, Resident, Household,
   DocumentRequest, KpCase, KpHearing,
   BarangayId, QrScanLog, ActivityLog, SyncQueue, DeletedRecordsArchive,
+  SyncLog, GisPoint, BarangayAnalytics,
 };
